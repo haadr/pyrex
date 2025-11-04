@@ -247,12 +247,14 @@ def build_image(config, build_config):
                     .rstrip()
                 )
             else:
-                subprocess.check_call(engine_args, env=env)
+                if config["config"]["norebuild"] != "1":
+                    subprocess.check_call(engine_args, env=env)
                 build_config["build"]["buildid"] = get_image_id(config, tag)
 
             build_config["build"]["runid"] = build_config["build"]["buildid"]
 
-        except subprocess.CalledProcessError:
+        except subprocess.CalledProcessError as e:
+            print(e, file=sys.stderr)
             return None
 
         build_config["build"]["buildhash"] = get_build_hash(build_config)
@@ -267,7 +269,8 @@ def build_image(config, build_config):
                 subprocess.check_call(engine_args)
 
                 build_config["build"]["buildid"] = get_image_id(config, tag)
-            except subprocess.CalledProcessError:
+            except subprocess.CalledProcessError as e:
+                print(e, file=sys.stderr)
                 return None
 
         build_config["build"]["runid"] = tag
